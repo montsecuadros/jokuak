@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biderketa-taulak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f0ff; --ink:#2a1f4f; --soft:#6e6492; --card:#ffffff;
+    --pri:#7b3ff2; --pri-d:#5a22c9; --acc:#ff4f9a; --acc-d:#d12f78;
+    --ok:#12b886; --ok-d:#0b8f68; --bad:#ff3b5c; --gold:#ffc21a;
+    --sky:#22b8f0; --orange:#ff8a1f;
+    --line:#e6dcfa;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo 2',ui-rounded,system-ui,-apple-system,'Segoe UI',sans-serif}
+  body{min-height:100vh;background:linear-gradient(160deg,#ffe3f1 0%,#ece4ff 45%,#dcf6ff 75%,#dcfff1 100%) fixed}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px 32px}
+  h1,h2,h3{margin:0;line-height:1.1}
+  h1{font-size:2.3rem;font-weight:800}
+  h2{font-size:1.6rem;font-weight:800}
+  p{margin:.3rem 0;color:var(--soft);font-size:1.05rem}
+  button{font:inherit;color:inherit;cursor:pointer;border:0}
+  button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+  .back{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 14px;font-weight:700;font-size:1rem}
+  .iconbtn{background:#fff;border:2px solid var(--line);border-radius:14px;width:44px;height:40px;font-size:1.2rem}
+
+  /* Home */
+  .hero{text-align:center;margin:10px 0 22px}
+  .hero .emoji{font-size:3rem}
+  .hero h1 span{background:linear-gradient(90deg,var(--pri),var(--acc),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .modes{display:grid;gap:12px}
+  .mode{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 4px 0 var(--line);transition:transform .08s}
+  .mode:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .mode .num{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:1.7rem;font-weight:800;color:#fff}
+  .mode:nth-child(1) .num{background:linear-gradient(135deg,#9b6bff,var(--pri))}
+  .mode:nth-child(2) .num{background:linear-gradient(135deg,#ff7ab8,var(--acc))}
+  .mode:nth-child(3) .num{background:linear-gradient(135deg,#3ee0b0,var(--ok))}
+  .mode:nth-child(1){border-color:#d9c9ff;box-shadow:0 4px 0 #d9c9ff}
+  .mode:nth-child(2){border-color:#ffc6df;box-shadow:0 4px 0 #ffc6df}
+  .mode:nth-child(3){border-color:#b5f0db;box-shadow:0 4px 0 #b5f0db}
+  .mode b{display:block;font-size:1.25rem;font-weight:800}
+  .mode small{display:block;color:var(--soft);font-size:.95rem;line-height:1.2}
+  .total{margin-top:18px;text-align:center;color:var(--soft);font-weight:700}
+  .total .st{color:var(--gold)}
+  .langs{margin-top:22px;text-align:center}
+  .langs .lbl{display:block;color:var(--soft);font-weight:700;font-size:.9rem;margin-bottom:6px}
+  .seg{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px}
+  .seg button{background:transparent;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.95rem;color:var(--soft)}
+  .seg button[aria-pressed="true"]{background:linear-gradient(135deg,#9b6bff,var(--pri));color:#fff}
+
+  /* Pick grid */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  @media(min-width:420px){.grid{grid-template-columns:repeat(5,1fr)}}
+  .tbtn{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 0 var(--line)}
+  .tbtn b{font-size:2rem;font-weight:800;color:var(--pri);line-height:1}
+  .tbtn span{font-size:.9rem;color:var(--gold);letter-spacing:1px}
+  .tbtn:nth-child(10n+1) b{color:#ff3b5c} .tbtn:nth-child(10n+2) b{color:#ff8a1f}
+  .tbtn:nth-child(10n+3) b{color:#f5b400} .tbtn:nth-child(10n+4) b{color:#12b886}
+  .tbtn:nth-child(10n+5) b{color:#00b3a4} .tbtn:nth-child(10n+6) b{color:#22b8f0}
+  .tbtn:nth-child(10n+7) b{color:#3d7bff} .tbtn:nth-child(10n+8) b{color:#7b3ff2}
+  .tbtn:nth-child(10n+9) b{color:#c13ff2} .tbtn:nth-child(10n+10) b{color:#ff4f9a}
+  .tbtn.on{background:linear-gradient(135deg,#9b6bff,var(--pri));border-color:var(--pri-d);box-shadow:0 3px 0 var(--pri-d)}
+  .tbtn.on b{color:#fff!important}
+  .tbtn.on span{color:#ffe7a3}
+  .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700}
+
+  .big{display:block;width:100%;background:linear-gradient(135deg,#9b6bff,var(--pri));color:#fff;border-radius:18px;padding:12px 16px;font-size:1.3rem;font-weight:800;box-shadow:0 5px 0 var(--pri-d);margin-top:12px}
+  .big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pri-d)}
+  .big.alt{background:linear-gradient(135deg,#ff7ab8,var(--acc));box-shadow:0 5px 0 var(--acc-d)}
+  .big.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+  .big:disabled{opacity:.45;box-shadow:none;transform:none;cursor:not-allowed}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  /* Study */
+  .tip{background:linear-gradient(135deg,#fff6c2,#ffe3b3);border:2px solid #ffd76a;border-radius:16px;padding:8px 14px;margin:10px 0;color:#7a4a00;font-weight:700}
+  .list{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:6px 14px;margin-top:8px}
+  .line{display:flex;justify-content:space-between;align-items:center;padding:5px 4px;border-bottom:1px dashed var(--line);font-size:1.5rem;font-weight:700;cursor:pointer}
+  .line:last-child{border-bottom:0}
+  .line .res{color:var(--pri);font-weight:800;min-width:3ch;text-align:right}
+  .covered .line:not(.open) .res{visibility:hidden}
+  .covered .line:not(.open)::after{content:'?';color:var(--soft)}
+  .covered .line:not(.open) .res{display:none}
+  .toggle{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-weight:700;color:var(--soft)}
+  .toggle input{width:22px;height:22px;accent-color:var(--pri)}
+
+  /* Game */
+  .gtop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .bar{flex:1;height:14px;background:#e6dcfa;border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--pri),var(--acc),var(--orange));border-radius:999px;transition:width .3s}
+  .streak{font-weight:800;min-width:64px;text-align:right;color:var(--acc)}
+  .qcard{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:16px 12px 14px;text-align:center;box-shadow:0 5px 0 var(--line)}
+  .qlabel{color:var(--soft);font-weight:700;font-size:.95rem}
+  .q{font-size:3.6rem;font-weight:800;line-height:1.1;margin:4px 0 6px}
+  .ans{display:inline-block;min-width:130px;height:64px;line-height:60px;border:3px dashed #c7b5f5;border-radius:18px;font-size:2.6rem;font-weight:800;color:var(--pri);background:#f7f2ff}
+  .ans.ok{border:3px solid var(--ok);background:#d9fbef;color:var(--ok)}
+  .ans.bad{border:3px solid var(--bad);background:#ffe3e8;color:var(--bad)}
+  .fb{min-height:2.4em;margin-top:8px;font-weight:800;font-size:1.15rem;line-height:1.2}
+  .fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .pad button{height:62px;font-size:1.9rem;font-weight:800;background:#fff;border:2px solid var(--line);border-radius:18px;box-shadow:0 4px 0 var(--line)}
+  .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .pad button{color:var(--pri)}
+  .pad .del{background:#ffe3e8;color:var(--bad)}
+  .pad .go{background:linear-gradient(135deg,#3ee0b0,var(--ok));color:#fff;border-color:var(--ok-d);box-shadow:0 4px 0 var(--ok-d)}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .pop{animation:pop .3s}
+  @keyframes pop{50%{transform:scale(1.08)}}
+  @media (prefers-reduced-motion:reduce){.shake,.pop{animation:none}}
+
+  /* Result */
+  .res-card{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:20px 16px;text-align:center;box-shadow:0 5px 0 var(--line);margin-top:8px}
+  .stars{font-size:3rem;letter-spacing:4px;color:var(--gold)}
+  .stars .off{color:#e6dcfa}
+  .score{font-size:2.2rem;font-weight:800;background:linear-gradient(90deg,var(--pri),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+  .miss{margin-top:12px;text-align:left}
+  .miss h3{font-size:1.05rem;color:var(--soft);margin-bottom:6px}
+  .miss .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{background:#ffe3e8;color:var(--bad);border-radius:12px;padding:2px 10px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- INICIO -->
+  <section id="home">
+    <div class="top"><span></span><button class="iconbtn" id="soundBtn" data-i18n-aria="sound">🔊</button></div>
+    <div class="hero">
+      <div class="emoji">✖️</div>
+      <h1 data-i18n-html="h1"></h1>
+      <p data-i18n="intro"></p>
+    </div>
+    <div class="modes">
+      <button class="mode" data-go="pick"><span class="num">1</span><span><b data-i18n="m1"></b><small data-i18n="m1s"></small></span></button>
+      <button class="mode" data-go="multi"><span class="num">2</span><span><b data-i18n="m2"></b><small data-i18n="m2s"></small></span></button>
+      <button class="mode" data-go="mix"><span class="num">3</span><span><b data-i18n="m3"></b><small data-i18n="m3s"></small></span></button>
+    </div>
+    <div class="total" id="totalStars"></div>
+    <div class="langs">
+      <span class="lbl" data-i18n="language"></span>
+      <div class="seg" id="langSeg" role="group">
+        <button data-lang="eu" lang="eu">Euskara</button>
+        <button data-lang="es" lang="es">Castellano</button>
+        <button data-lang="en" lang="en">English</button>
+        <button data-lang="ca" lang="ca">Català</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ELEGIR UNA TABLA -->
+  <section id="pick" hidden>
+    <div class="top"><button class="back" data-go="home" data-i18n="back"></button></div>
+    <h2 data-i18n="pickH"></h2>
+    <p data-i18n="pickP"></p>
+    <div class="grid" id="pickGrid"></div>
+  </section>
+
+  <!-- ELEGIR VARIAS -->
+  <section id="multi" hidden>
+    <div class="top"><button class="back" data-go="home" data-i18n="back"></button></div>
+    <h2 data-i18n="m2"></h2>
+    <p data-i18n="multiP"></p>
+    <div class="row-btns" style="margin-top:10px">
+      <button class="chip" id="selAll" data-i18n="all"></button>
+      <button class="chip" id="selNone" data-i18n="none"></button>
+    </div>
+    <div class="grid" id="multiGrid"></div>
+    <button class="big alt" id="multiStart"></button>
+  </section>
+
+  <!-- ESTUDIAR UNA TABLA -->
+  <section id="study" hidden>
+    <div class="top"><button class="back" data-go="pick" data-i18n="tables"></button></div>
+    <h2 id="studyTitle"></h2>
+    <div class="tip" id="studyTip" hidden></div>
+    <div class="list" id="studyList"></div>
+    <label class="toggle"><input type="checkbox" id="cover"> <span data-i18n="cover"></span></label>
+    <div class="two">
+      <button class="big" id="playOrder" data-i18n="order"></button>
+      <button class="big alt" id="playRandom" data-i18n="random"></button>
+    </div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="game" hidden>
+    <div class="gtop">
+      <button class="back" id="quit" data-i18n-aria="quit">✕</button>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="streak" id="streak"></div>
+    </div>
+    <div class="qcard" id="qcard">
+      <div class="qlabel" id="qlabel"></div>
+      <div class="q" id="q"></div>
+      <div class="ans" id="ans"></div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+    </div>
+    <div class="pad" id="pad"></div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="result" hidden>
+    <div class="res-card">
+      <div class="stars" id="rStars"></div>
+      <div class="score" id="rScore"></div>
+      <p id="rMsg"></p>
+      <div class="miss" id="rMiss" hidden><h3 data-i18n="review"></h3><div class="tags" id="rTags"></div></div>
+    </div>
+    <button class="big" id="again" data-i18n="again"></button>
+    <button class="big alt" id="nextTable" hidden></button>
+    <button class="big ghost" id="toMenu" data-i18n="menu"></button>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const screens = ['home','pick','multi','study','game','result'];
+  function show(n){ screens.forEach(s => $('#'+s).hidden = s!==n); window.scrollTo(0,0); }
+
+  /* ---------- Guardado (opcional) ---------- */
+  let save = {stars:{}, sound:true};
+  try{ const r = JSON.parse(localStorage.getItem('tablas-v1')); if(r) save = Object.assign(save, r); }catch(e){}
+  function persist(){ try{ localStorage.setItem('tablas-v1', JSON.stringify(save)); }catch(e){} }
+  const starStr = n => '★'.repeat(n) + '☆'.repeat(3-n);
+
+
+  /* ---------- Idiomas ---------- */
+  const L = {
+    eu: {
+      title:'Biderketa-taulak', sound:'Soinua', language:'Hizkuntza',
+      h1:'Biderketa-<span>taulak</span>',
+      intro:'Ikasi pausoz pauso: lehenik bat, gero batzuk eta azkenean denak.',
+      m1:'Taulaz taula', m1s:'Ikasi eta landu taula bakar bat',
+      m2:'Aukeratu zure taulak', m2s:'Nahastu zuk nahi dituzunak bakarrik',
+      m3:'Denak nahastuta!', m3s:'Azken erronka: 1etik 10erako taulak',
+      back:'← Hasiera', pickH:'Zein taula nahi duzu?', pickP:'Ukitu taula bat ikasteko eta lantzeko.',
+      multiP:'Markatu nahastu nahi dituzun guztiak.', all:'Denak', none:'Bat ere ez',
+      tables:'← Taulak', cover:'Emaitzak estali (ukitu errenkada bat ikusteko)',
+      order:'Ordenan landu', random:'Ausaz', quit:'Irten', review:'Errepasatzeko',
+      again:'Berriro jolastu', menu:'Menu nagusia', del:'Ezabatu', check:'Egiaztatu',
+      stars: n => n + ' izar lortuta',
+      table: t => t + ([1,5,10].includes(t) ? 'en' : 'ren') + ' taula',
+      chooseOne:'Aukeratu gutxienez taula bat',
+      playN: n => n===1 ? 'Jolastera! (taula 1)' : `Jolastera! (${n} taula)`,
+      tips:{1:'Edozein zenbaki bider 1 berdin geratzen da.', 2:'Zenbakiaren bikoitza da.', 4:'Bikoitzaren bikoitza da.',
+            5:'Emaitza beti 0 edo 5 zenbakian amaitzen da.', 9:'Emaitzaren zifren batura beti 9 da (18 → 1+8).',
+            10:'Amaieran 0 bat gehitu besterik ez duzu.'},
+      retry:'Errepasoa 🔁', question:(i,n) => 'Galdera ' + i + '/' + n,
+      good:['Oso ondo!','Zuzena!','Bikain!','Primeran!','Hori da!','Txalo!'],
+      streak: n => '🔥 ' + n + ' jarraian!', later:' · gero errepasatuko dugu',
+      msgs:['Jarraitu lantzen, gero eta hobeto aterako zaizu! 💪','Hasiera ona, ia lortu duzu!','Oso ondo! Azken bultzada bat 3 izarrak lortzeko.','Bikain! Taulen txapelduna zara! 🏆'],
+      next: t => 'Hurrengoa: ' + L.eu.table(t) + ' →'
+    },
+    es: {
+      title:'Tablas de multiplicar', sound:'Sonido', language:'Idioma',
+      h1:'Tablas de <span>multiplicar</span>',
+      intro:'Aprende paso a paso: primero una, luego varias y al final todas.',
+      m1:'Tabla a tabla', m1s:'Estudia y practica una sola tabla',
+      m2:'Elige tus tablas', m2s:'Mezcla solo las que tú quieras',
+      m3:'¡Todas mezcladas!', m3s:'El reto final: tablas del 1 al 10',
+      back:'← Inicio', pickH:'¿Qué tabla quieres?', pickP:'Toca una tabla para estudiarla y practicarla.',
+      multiP:'Marca todas las que quieras mezclar.', all:'Todas', none:'Ninguna',
+      tables:'← Tablas', cover:'Tapar los resultados (toca una fila para verla)',
+      order:'Practicar en orden', random:'Al azar', quit:'Salir', review:'Para repasar',
+      again:'Jugar otra vez', menu:'Menú principal', del:'Borrar', check:'Comprobar',
+      stars: n => n + ' estrellas conseguidas',
+      table: t => 'Tabla del ' + t,
+      chooseOne:'Elige al menos una tabla',
+      playN: n => n===1 ? '¡A jugar! (1 tabla)' : `¡A jugar! (${n} tablas)`,
+      tips:{1:'Cualquier número por 1 se queda igual.', 2:'Es el doble del número.', 4:'Es el doble del doble.',
+            5:'El resultado siempre acaba en 0 o en 5.', 9:'Las cifras del resultado siempre suman 9 (18 → 1+8).',
+            10:'Solo tienes que añadir un 0 al final.'},
+      retry:'Repaso 🔁', question:(i,n) => 'Pregunta ' + i + '/' + n,
+      good:['¡Muy bien!','¡Correcto!','¡Genial!','¡Perfecto!','¡Eso es!','¡Bravo!'],
+      streak: n => '🔥 ¡Racha de ' + n + '!', later:' · lo repasamos luego',
+      msgs:['Sigue practicando, ¡cada vez te saldrá mejor! 💪','Buen comienzo, ¡ya casi lo tienes!','¡Muy bien! Un último empujón para las 3 estrellas.','¡Perfecto! ¡Eres un campeón de las tablas! 🏆'],
+      next: t => 'Siguiente: tabla del ' + t + ' →'
+    },
+    en: {
+      title:'Times tables', sound:'Sound', language:'Language',
+      h1:'Times <span>tables</span>',
+      intro:'Learn step by step: first one, then a few, and finally all of them.',
+      m1:'One at a time', m1s:'Study and practise a single table',
+      m2:'Pick your tables', m2s:'Mix only the ones you want',
+      m3:'All mixed up!', m3s:'The final challenge: tables 1 to 10',
+      back:'← Home', pickH:'Which table do you want?', pickP:'Tap a table to study and practise it.',
+      multiP:'Tick all the ones you want to mix.', all:'All', none:'None',
+      tables:'← Tables', cover:'Hide the answers (tap a row to see it)',
+      order:'Practise in order', random:'Random', quit:'Exit', review:'To review',
+      again:'Play again', menu:'Main menu', del:'Delete', check:'Check',
+      stars: n => n + (n===1 ? ' star earned' : ' stars earned'),
+      table: t => t + ' times table',
+      chooseOne:'Choose at least one table',
+      playN: n => n===1 ? "Let's play! (1 table)" : `Let's play! (${n} tables)`,
+      tips:{1:'Any number times 1 stays the same.', 2:'It is double the number.', 4:'It is double the double.',
+            5:'The answer always ends in 0 or 5.', 9:'The digits of the answer always add up to 9 (18 → 1+8).',
+            10:'Just add a 0 at the end.'},
+      retry:'Review 🔁', question:(i,n) => 'Question ' + i + '/' + n,
+      good:['Well done!','Correct!','Great!','Perfect!',"That's it!",'Bravo!'],
+      streak: n => '🔥 ' + n + ' in a row!', later:" · we'll review it later",
+      msgs:["Keep practising, you'll get better every time! 💪","Good start, you've almost got it!",'Very good! One last push for 3 stars.',"Perfect! You're a times-table champion! 🏆"],
+      next: t => 'Next: ' + t + ' times table →'
+    },
+    ca: {
+      title:'Taules de multiplicar', sound:'So', language:'Idioma',
+      h1:'Taules de <span>multiplicar</span>',
+      intro:'Aprèn pas a pas: primer una, després unes quantes i al final totes.',
+      m1:'Taula a taula', m1s:'Estudia i practica una sola taula',
+      m2:'Tria les teves taules', m2s:'Barreja només les que tu vulguis',
+      m3:'Totes barrejades!', m3s:"El repte final: taules de l'1 al 10",
+      back:'← Inici', pickH:'Quina taula vols?', pickP:'Toca una taula per estudiar-la i practicar-la.',
+      multiP:'Marca totes les que vulguis barrejar.', all:'Totes', none:'Cap',
+      tables:'← Taules', cover:'Tapa els resultats (toca una fila per veure-la)',
+      order:'Practica en ordre', random:"A l'atzar", quit:'Surt', review:'Per repassar',
+      again:'Torna a jugar', menu:'Menú principal', del:'Esborra', check:'Comprova',
+      stars: n => n + (n===1 ? ' estrella aconseguida' : ' estrelles aconseguides'),
+      table: t => (t===1 || t===8 ? "Taula de l'" : 'Taula del ') + t,
+      chooseOne:'Tria almenys una taula',
+      playN: n => n===1 ? 'A jugar! (1 taula)' : `A jugar! (${n} taules)`,
+      tips:{1:'Qualsevol nombre per 1 es queda igual.', 2:'És el doble del nombre.', 4:'És el doble del doble.',
+            5:'El resultat sempre acaba en 0 o en 5.', 9:'Les xifres del resultat sempre sumen 9 (18 → 1+8).',
+            10:"Només has d'afegir un 0 al final."},
+      retry:'Repàs 🔁', question:(i,n) => 'Pregunta ' + i + '/' + n,
+      good:['Molt bé!','Correcte!','Genial!','Perfecte!','Això és!','Bravo!'],
+      streak: n => '🔥 Ratxa de ' + n + '!', later:' · ho repassem després',
+      msgs:['Continua practicant, cada vegada et sortirà millor! 💪','Bon començament, ja gairebé ho tens!','Molt bé! Una última empenta per a les 3 estrelles.','Perfecte! Ets un campió de les taules! 🏆'],
+      next: t => 'Següent: ' + L.ca.table(t).toLowerCase() + ' →'
+    }
+  };
+  let T = L.eu;
+  function applyLang(){
+    const lang = L[save.lang] ? save.lang : 'eu';
+    T = L[lang];
+    document.documentElement.lang = lang;
+    document.title = T.title;
+    document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = T[el.dataset.i18n]);
+    document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = T[el.dataset.i18nHtml]);
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', T[el.dataset.i18nAria]));
+    document.querySelectorAll('#langSeg [data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang===lang));
+    $('#langSeg').setAttribute('aria-label', T.language);
+    buildPad();
+  }
+  $('#langSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-lang]'); if(!b) return;
+    save.lang = b.dataset.lang; persist(); applyLang(); renderHome();
+  });
+
+  /* ---------- Sonido ---------- */
+  let actx = null;
+  function beep(freq, dur, type, when){
+    if(!save.sound) return;
+    try{
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      const t0 = actx.currentTime + (when||0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.18, t0+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0+dur+0.02);
+    }catch(e){}
+  }
+  const sndOk  = () => { beep(660,.12,'triangle'); beep(880,.16,'triangle',.1); };
+  const sndBad = () => { beep(220,.25,'sawtooth'); };
+  const sndWin = () => { [523,659,784,1047].forEach((f,i)=>beep(f,.18,'triangle',i*.12)); };
+  function renderSound(){ $('#soundBtn').textContent = save.sound ? '🔊' : '🔇'; }
+  $('#soundBtn').onclick = () => { save.sound = !save.sound; persist(); renderSound(); if(save.sound) sndOk(); };
+
+  /* ---------- Navegación ---------- */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if(!b) return;
+    const go = b.dataset.go;
+    if(go==='home') renderHome();
+    if(go==='pick') renderPick();
+    if(go==='multi') renderMulti();
+    if(go==='mix'){ startGame({mode:'mix', tables:[1,2,3,4,5,6,7,8,9,10], ordered:false, count:20}); return; }
+    show(go);
+  });
+
+  function renderHome(){
+    let sum = 0; for(let t=1;t<=10;t++) sum += save.stars['t'+t]||0;
+    sum += save.stars.mix||0;
+    $('#totalStars').innerHTML = '<span class="st">★</span> ' + T.stars(sum);
+    renderSound(); show('home');
+  }
+
+  /* ---------- Modo 1: una tabla ---------- */
+  function renderPick(){
+    let h = '';
+    for(let t=1;t<=10;t++) h += `<button class="tbtn" data-t="${t}"><b>${t}</b><span>${starStr(save.stars['t'+t]||0)}</span></button>`;
+    $('#pickGrid').innerHTML = h;
+    show('pick');
+  }
+  $('#pickGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-t]'); if(b) openStudy(+b.dataset.t);
+  });
+
+  let curT = 1;
+  function openStudy(t){
+    curT = t;
+    $('#studyTitle').textContent = T.table(t);
+    const tip = $('#studyTip');
+    if(T.tips[t]){ tip.hidden = false; tip.textContent = '💡 ' + T.tips[t]; } else tip.hidden = true;
+    let h = '';
+    for(let n=1;n<=10;n++) h += `<div class="line"><span>${t} × ${n}</span><span class="res">${t*n}</span></div>`;
+    const list = $('#studyList'); list.innerHTML = h;
+    $('#cover').checked = false; list.classList.remove('covered');
+    show('study');
+  }
+  $('#cover').onchange = e => {
+    const list = $('#studyList');
+    list.classList.toggle('covered', e.target.checked);
+    list.querySelectorAll('.line').forEach(l => l.classList.remove('open'));
+  };
+  $('#studyList').addEventListener('click', e => {
+    const l = e.target.closest('.line');
+    if(l && $('#studyList').classList.contains('covered')) l.classList.toggle('open');
+  });
+  $('#playOrder').onclick  = () => startGame({mode:'single', tables:[curT], ordered:true,  count:10});
+  $('#playRandom').onclick = () => startGame({mode:'single', tables:[curT], ordered:false, count:10});
+
+  /* ---------- Modo 2: varias tablas ---------- */
+  let sel = new Set();
+  function renderMulti(){
+    let h = '';
+    for(let t=1;t<=10;t++) h += `<button class="tbtn ${sel.has(t)?'on':''}" data-t="${t}"><b>${t}</b><span>${starStr(save.stars['t'+t]||0)}</span></button>`;
+    $('#multiGrid').innerHTML = h;
+    const n = sel.size, btn = $('#multiStart');
+    btn.disabled = n===0;
+    btn.textContent = n===0 ? T.chooseOne : T.playN(n);
+    show('multi');
+  }
+  $('#multiGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-t]'); if(!b) return;
+    const t = +b.dataset.t; sel.has(t) ? sel.delete(t) : sel.add(t); renderMulti();
+  });
+  $('#selAll').onclick  = () => { sel = new Set([1,2,3,4,5,6,7,8,9,10]); renderMulti(); };
+  $('#selNone').onclick = () => { sel = new Set(); renderMulti(); };
+  $('#multiStart').onclick = () => {
+    if(!sel.size) return;
+    startGame({mode:'multi', tables:[...sel].sort((a,b)=>a-b), ordered:false, count:10});
+  };
+
+  /* ---------- Juego ---------- */
+  let G = null;
+  const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+  function buildQueue(o){
+    const pool = [];
+    o.tables.forEach(t => { for(let n=1;n<=10;n++) pool.push({a:t,b:n}); });
+    let list;
+    if(o.ordered && o.tables.length===1) list = pool;
+    else list = shuffle(pool).slice(0, o.count);
+    const multi = o.tables.length > 1;
+    return list.map(q => {
+      const flip = multi && Math.random() < .5;
+      return {x: flip?q.b:q.a, y: flip?q.a:q.b, ans: q.a*q.b, retry:false};
+    });
+  }
+
+  function buildPad(){
+    const keys = ['1','2','3','4','5','6','7','8','9','del','0','go'];
+    $('#pad').innerHTML = keys.map(k =>
+      k==='del' ? `<button class="del" data-k="del" aria-label="${T.del}">⌫</button>` :
+      k==='go'  ? `<button class="go" data-k="go" aria-label="${T.check}">✓</button>` :
+      `<button data-k="${k}">${k}</button>`).join('');
+  }
+  $('#pad').addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if(b) press(b.dataset.k);
+  });
+  document.addEventListener('keydown', e => {
+    if($('#game').hidden || !G) return;
+    if(/^[0-9]$/.test(e.key)) press(e.key);
+    else if(e.key==='Backspace') press('del');
+    else if(e.key==='Enter') press('go');
+  });
+
+  function startGame(o){
+    G = Object.assign({}, o, {queue:buildQueue(o), i:0, correct:0, wrong:[], streak:0, input:'', locked:false, timer:null});
+    G.base = G.queue.length;
+    show('game'); ask();
+  }
+
+  function ask(){
+    if(G.i >= G.queue.length){ finish(); return; }
+    const q = G.queue[G.i];
+    G.input = ''; G.locked = false;
+    $('#q').textContent = q.x + ' × ' + q.y;
+    $('#qlabel').textContent = q.retry ? T.retry : T.question(G.i+1, G.base);
+    $('#bar').style.width = (G.i / G.queue.length * 100) + '%';
+    $('#streak').textContent = G.streak >= 2 ? '🔥 ' + G.streak : '';
+    $('#fb').textContent = ''; $('#fb').className = 'fb';
+    setAns('', '');
+  }
+  function setAns(text, cls){
+    const a = $('#ans'); a.textContent = text; a.className = 'ans' + (cls ? ' '+cls : '');
+  }
+
+  function press(k){
+    if(!G || G.locked) return;
+    const q = G.queue[G.i];
+    if(k==='del'){ G.input = G.input.slice(0,-1); setAns(G.input,''); return; }
+    if(k==='go'){ submit(); return; }
+    if(G.input.length >= 3) return;
+    G.input += k; setAns(G.input,'');
+    if(G.input.length === String(q.ans).length) submit();
+  }
+
+  function submit(){
+    if(G.locked || !G.input) return;
+    G.locked = true;
+    const q = G.queue[G.i], ok = (+G.input === q.ans), fb = $('#fb');
+    if(ok){
+      if(!q.retry) G.correct++;
+      G.streak++;
+      setAns(G.input,'ok'); $('#ans').classList.add('pop');
+      fb.className = 'fb ok';
+      fb.textContent = G.streak>=3 ? T.streak(G.streak) : T.good[Math.floor(Math.random()*T.good.length)];
+      sndOk();
+      G.timer = setTimeout(next, 750);
+    } else {
+      G.streak = 0;
+      if(!q.retry){ G.wrong.push(q); G.queue.push({x:q.x,y:q.y,ans:q.ans,retry:true}); }
+      setAns(G.input,'bad'); $('#ans').classList.add('shake');
+      fb.className = 'fb bad';
+      fb.textContent = q.x + ' × ' + q.y + ' = ' + q.ans + (q.retry ? '' : T.later);
+      sndBad();
+      G.timer = setTimeout(next, 2200);
+    }
+  }
+  function next(){ clearTimeout(G.timer); G.i++; ask(); }
+  // tocar la tarjeta para saltar la espera tras un fallo
+  $('#qcard').addEventListener('click', () => { if(G && G.locked) next(); });
+
+  $('#quit').onclick = () => { if(G) clearTimeout(G.timer); G = null; renderHome(); };
+
+  /* ---------- Resultado ---------- */
+  function finish(){
+    const ratio = G.correct / G.base;
+    const stars = ratio >= 1 ? 3 : ratio >= .8 ? 2 : ratio >= .5 ? 1 : 0;
+    const key = G.mode==='single' ? 't'+G.tables[0] : G.mode==='mix' ? 'mix' : null;
+    if(key && stars > (save.stars[key]||0)){ save.stars[key] = stars; persist(); }
+    $('#rStars').innerHTML = [0,1,2].map(i => i<stars ? '★' : '<span class="off">★</span>').join('');
+    $('#rScore').textContent = G.correct + ' / ' + G.base;
+    $('#rMsg').textContent = T.msgs[stars];
+    const miss = $('#rMiss');
+    if(G.wrong.length){
+      miss.hidden = false;
+      $('#rTags').innerHTML = G.wrong.map(q => `<span class="tag">${q.x} × ${q.y} = ${q.ans}</span>`).join('');
+    } else miss.hidden = true;
+    const nt = $('#nextTable');
+    if(G.mode==='single' && G.tables[0] < 10 && stars >= 2){
+      nt.hidden = false; nt.textContent = T.next(G.tables[0]+1);
+      nt.onclick = () => { openStudy(G.tables[0]+1); };
+    } else nt.hidden = true;
+    $('#again').onclick = () => startGame({mode:G.mode, tables:G.tables, ordered:G.ordered && stars<3 ? G.ordered : false, count:G.count});
+    $('#toMenu').onclick = () => { G = null; renderHome(); };
+    $('#bar').style.width = '100%';
+    if(stars>=2) sndWin();
+    show('result');
+  }
+
+  applyLang();
+  renderHome();
+})();
+</script>
+</body>
+</html>
